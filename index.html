@@ -435,9 +435,62 @@
         <div class="leer-hinweis" id="leer-hinweis" hidden>
             Zu dieser Auswahl gibt es (noch) kein Material. Tippe auf &bdquo;Alles zeigen&ldquo;.
         </div>
+        <section class="datum-gruppe" id="d20261125">
+            <div class="datum-kopf">
+                <div class="datum">Di, 25.11.2026 <span class="neu">neu</span></div>
+                <div class="thema">Nach der Q1-Klausur &ndash; Wiederholung der Stolperstellen</div>
+            </div>
+            <div class="material-grid">
+            <a href="arbeitsblatt-wiederholung-stochastik.pdf" class="material-card" data-url="arbeitsblatt-wiederholung-stochastik.pdf" data-thema="kumuliert gegenereignis bernoulli binomialkoeffizient erwartungswert" data-art="arbeitsblatt">
+                <div class="card-header">
+                    <div class="card-icon green">&#128260;</div>
+                    <div class="card-title">Wiederholung: Stochastik Q1</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-text">
+                        <div class="card-description">
+                            Sechs Aufgaben genau zu den Stellen, die in der Q1-Klausur am h&auml;ufigsten schiefgegangen sind. Teil&nbsp;1 &bdquo;Von der Sprache zum Ereignis&ldquo; &uuml;bersetzt Formulierungen wie &bdquo;mehr als zwei&ldquo; oder &bdquo;mindestens eins&ldquo; in Ereignisse und CAS-Befehle (inkl. der beiden Dauerfehler bei der Gegenereignis-Grenze). Teil&nbsp;2 zeigt den Weg zur Stichprobengr&ouml;&szlig;e &uuml;ber die Ungleichung 1&nbsp;&minus;&nbsp;(1&nbsp;&minus;&nbsp;p)&#8319;&nbsp;&ge;&nbsp;0,95 und das Logarithmieren samt Vorzeichenwechsel. Teil&nbsp;3 behandelt &micro;, &sigma; und die 2&sigma;-Umgebung in beide Richtungen (auch p&nbsp;=&nbsp;1&nbsp;&minus;&nbsp;&sigma;&sup2;/&micro;), Teil&nbsp;4 das Deuten statt Rechnen: Binomialkoeffizient als Pfadanzahl und fairer Einsatz &uuml;ber den Erwartungswert.
+                        </div>
+                        <div class="card-tags">
+                            <span class="tag">Arbeitsblatt</span>
+                            <span class="tag">PDF</span>
+                            <span class="tag">Stochastik</span>
+                            <span class="tag">Wiederholung</span>
+                            <span class="tag">Stichprobengr&ouml;&szlig;e</span>
+                            <span class="tag">2&sigma;-Umgebung</span>
+                            <span class="tag">Q1</span>
+                        </div>
+                    </div>
+                    <div class="qr-code" id="qr-wdh-ab"></div>
+                </div>
+            </a>
+
+            <a href="loesung-wiederholung-stochastik.pdf" class="material-card" data-url="loesung-wiederholung-stochastik.pdf" data-thema="kumuliert gegenereignis bernoulli binomialkoeffizient erwartungswert" data-art="loesung">
+                <div class="card-header">
+                    <div class="card-icon purple">&#9989;</div>
+                    <div class="card-title">L&ouml;sung: Wiederholung Stochastik Q1</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-text">
+                        <div class="card-description">
+                            Vollst&auml;ndige L&ouml;sungen zum Wiederholungsblatt: die gef&uuml;llte &Uuml;bersetzungstabelle mit allen CAS-Befehlen, die Rechnung n&nbsp;&ge;&nbsp;ln(0,05)/ln(0,95)&nbsp;&rarr;&nbsp;n&nbsp;=&nbsp;90 mit Nachweis durch Einsetzen von n und n&nbsp;&minus;&nbsp;1, der Parkautomat mit &micro;&nbsp;=&nbsp;20, &sigma;&nbsp;&asymp;&nbsp;4,36 und der nach innen gerundeten 2&sigma;-Umgebung 12&nbsp;&le;&nbsp;X&nbsp;&le;&nbsp;28 samt Antwortsatz sowie die R&uuml;ckrechnung von &micro; und &sigma; auf p&nbsp;=&nbsp;0,04 und n&nbsp;=&nbsp;600. Dazu die Deutung des Binomialkoeffizienten als Pfadanzahl und der faire Einsatz von 1,20&nbsp;&euro;.
+                        </div>
+                        <div class="card-tags">
+                            <span class="tag">L&ouml;sung</span>
+                            <span class="tag">PDF</span>
+                            <span class="tag">Stochastik</span>
+                            <span class="tag">Wiederholung</span>
+                            <span class="tag">Q1</span>
+                        </div>
+                    </div>
+                    <div class="qr-code" id="qr-wdh-lsg"></div>
+                </div>
+            </a>
+            </div>
+        </section>
         <section class="datum-gruppe" id="d20261102">
             <div class="datum-kopf">
-                <div class="datum">Mo, 02.11.2026 <span class="neu">neu</span></div>
+                <div class="datum">Mo, 02.11.2026</div>
                 <div class="thema">Klausurvorbereitung Q1 &ndash; interaktive Lernliste Stochastik</div>
             </div>
             <div class="material-grid">
@@ -1367,6 +1420,8 @@
         }
         
         document.addEventListener('DOMContentLoaded', function() {
+            generateQR('qr-wdh-ab', 'wdh/');
+            generateQR('qr-wdh-lsg', 'wdhlsg/');
             generateQR('qr-ls-q1', 'ls/');
             generateQR('qr-ew-ab', 'arbeitsblatt-erwartungswert-standardabweichung.pdf');
             generateQR('qr-ew-lsg', 'loesung-erwartungswert-standardabweichung.pdf');
