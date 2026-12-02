@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Von der Binomialverteilung zur Normalverteilung &ndash; interaktive Simulation | Mathematik 13NP</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f5f7fa;
+    color: #1e293b;
+    padding: 14px;
+    -webkit-text-size-adjust: 100%;
+}
+
+.container { max-width: 820px; margin: 0 auto; }
+
+header {
+    text-align: center;
+    padding: 20px 16px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+}
+header h1 { font-size: 1.35em; color: #7c3aed; margin-bottom: 6px; line-height: 1.3; }
+header .subtitle { color: #64748b; font-size: 0.95em; }
+
+.card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    padding: 18px 16px;
+    margin-bottom: 16px;
+}
+
+.card h2 {
+    font-size: 1.05em;
+    color: #7c3aed;
+    margin-bottom: 14px;
+    letter-spacing: 0.02em;
+}
+
+/* ---------- Regler ---------- */
+.slider-row { margin-bottom: 18px; }
+.slider-row:last-child { margin-bottom: 4px; }
+
+.slider-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 10px;
+}
+.slider-head .lbl { font-weight: 600; font-size: 1em; }
+.slider-head .lbl .hint { font-weight: 400; color: #64748b; font-size: 0.82em; }
+.slider-head .val {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: #7c3aed;
+    background: #f3e8ff;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 1.05em;
+    min-width: 74px;
+    text-align: center;
+}
+
+input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 34px;
+    background: transparent;
+    display: block;
+    touch-action: pan-y;
+}
+input[type=range]::-webkit-slider-runnable-track {
+    height: 8px; border-radius: 4px; background: #e2e8f0;
+}
+input[type=range]::-moz-range-track {
+    height: 8px; border-radius: 4px; background: #e2e8f0;
+}
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #7c3aed; border: 3px solid white;
+    box-shadow: 0 2px 6px rgba(76,29,149,0.45);
+    margin-top: -11px; cursor: pointer;
+}
+input[type=range]::-moz-range-thumb {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #7c3aed; border: 3px solid white;
+    box-shadow: 0 2px 6px rgba(76,29,149,0.45);
+    cursor: pointer;
+}
+
+.step-btns { display: flex; gap: 8px; align-items: center; }
+.step-btns input[type=range] { flex: 1; }
+.stepper {
+    width: 38px; height: 38px; flex: 0 0 auto;
+    border: 2px solid #ddd6fe; background: #faf5ff; color: #7c3aed;
+    border-radius: 10px; font-size: 1.25em; font-weight: 700;
+    line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+.stepper:active { background: #ede9fe; }
+
+/* ---------- Schnellwahl ---------- */
+.modes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.modes button {
+    padding: 11px 4px;
+    border: 2px solid #e2e8f0;
+    background: white;
+    color: #475569;
+    border-radius: 11px;
+    font-family: inherit;
+    font-size: 0.9em;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.25;
+    touch-action: manipulation;
+}
+.modes button .sym {
+    display: block;
+    font-size: 0.82em;
+    font-weight: 400;
+    color: #94a3b8;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+}
+
+.toggle-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9;
+    font-size: 0.95em; cursor: pointer;
+}
+.toggle-row input[type=checkbox] {
+    width: 22px; height: 22px; accent-color: #7c3aed; flex: 0 0 auto;
+}
+
+/* ---------- Ergebnis ---------- */
+.result-main {
+    background: #faf5ff;
+    border: 2px solid #ddd6fe;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 14px;
+}
+.result-main .rlabel { color: #6d28d9; font-size: 1em; font-weight: 600; }
+.result-main .rvalue {
+    font-size: 2.1em; font-weight: 700; color: #4c1d95;
+    font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 2px;
+}
+.result-main .rpct { color: #7c3aed; font-size: 0.95em; }
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.stat {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 10px;
+}
+.stat.wide { grid-column: 1 / -1; }
+.stat .sl { color: #64748b; font-size: 0.8em; display: block; line-height: 1.35; }
+.stat .sv {
+    display: block;
+    font-weight: 700; font-size: 1.12em; color: #1e293b;
+    font-variant-numeric: tabular-nums;
+}
+.stat .sv.err { font-size: 0.95em; color: #b45309; margin-top: 2px; }
+
+.lamp {
+    margin-top: 14px;
+    border-radius: 11px;
+    padding: 11px 13px;
+    font-size: 0.92em;
+    line-height: 1.5;
+    display: flex; align-items: flex-start; gap: 9px;
+}
+.lamp .dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    flex: 0 0 auto; margin-top: 3px;
+}
+.lamp.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.lamp.ok .dot { background: #16a34a; }
+.lamp.bad { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+.lamp.bad .dot { background: #dc2626; }
+
+/* ---------- Diagramm ---------- */
+.chart-card { padding: 14px 10px 12px 10px; }
+canvas { width: 100%; display: block; touch-action: pan-y; }
+
+.legend {
+    display: flex; flex-wrap: wrap; gap: 8px 16px;
+    justify-content: center;
+    margin-top: 10px; font-size: 0.83em; color: #475569;
+}
+.legend span { display: flex; align-items: center; gap: 6px; }
+.swatch { width: 15px; height: 15px; border-radius: 3px; flex: 0 0 auto; }
+.swatch.line { height: 4px; border-radius: 2px; }
+.chart-hint {
+    text-align: center; color: #94a3b8; font-size: 0.8em; margin-top: 8px;
+}
+
+/* ---------- Info ---------- */
+.formula {
+    background: #f8fafc;
+    border-left: 4px solid #7c3aed;
+    border-radius: 8px;
+    padding: 14px 12px;
+    text-align: center;
+    font-size: 1.05em;
+    overflow-x: auto;
+    margin-bottom: 12px;
+    line-height: 1.9;
+}
+.frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; line-height: 1.15;
+}
+.frac .num { font-size: 0.86em; padding: 0 3px; }
+.frac .den { font-size: 0.86em; padding: 0 3px; border-top: 1.4px solid #1e293b; }
+sup { font-size: 0.72em; }
+.infotext { color: #475569; line-height: 1.6; font-size: 0.95em; }
+.infotext p { margin-bottom: 9px; }
+.infotext p:last-child { margin-bottom: 0; }
+.infotext b { color: #1e293b; }
+.nowrap { white-space: nowrap; }
+.zline {
+    font-variant-numeric: tabular-nums;
+    font-size: 1.05em; color: #1e293b;
+}
+
+footer {
+    text-align: center; margin: 22px 0 8px;
+    color: #94a3b8; font-size: 0.85em; line-height: 1.6;
+}
+footer a { color: #7c3aed; text-decoration: none; }
+
+@media (min-width: 620px) {
+    body { padding: 22px; }
+    header h1 { font-size: 1.7em; }
+    .card { padding: 24px; }
+    .chart-card { padding: 20px 16px 14px; }
+    .grid { grid-template-columns: repeat(4, 1fr); }
+    .grid4 { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+    <header>
+        <h1>&#128200; Von der Binomialverteilung zur Normalverteilung</h1>
+        <div class="subtitle">Mathematik GK 13NP &middot; Lore-Lorentz-Schule D&uuml;sseldorf</div>
+    </header>
+
+    <div class="card">
+        <h2>Parameter der Binomialverteilung</h2>
+
+        <div class="slider-row">
+            <div class="slider-head">
+                <span class="lbl">n <span class="hint">&ndash; Anzahl der Versuche</span></span>
+                <span class="val" id="valN">20</span>
+            </div>
+            <div class="step-btns">
+                <button class="stepper" id="nMinus" type="button" aria-label="n verkleinern">&minus;</button>
+                <input type="range" id="sliderN" min="0" max="10" step="1" value="0">
+                <button class="stepper" id="nPlus" type="button" aria-label="n vergr&ouml;&szlig;ern">+</button>
+            </div>
+        </div>
+
+        <div class="slider-row">
+            <div class="slider-head">
+                <span class="lbl">p <span class="hint">&ndash; Trefferwahrscheinlichkeit</span></span>
+                <span class="val" id="valP">0,50</span>
+            </div>
+            <div class="step-btns">
+                <button class="stepper" id="pMinus" type="button" aria-label="p verkleinern">&minus;</button>
+                <input type="range" id="sliderP" min="0.01" max="0.99" step="0.01" value="0.5">
+                <button class="stepper" id="pPlus" type="button" aria-label="p vergr&ouml;&szlig;ern">+</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Intervall f&uuml;r die Trefferzahl</h2>
+
+        <div class="slider-row">
+            <div class="slider-head">
+                <span class="lbl">a <span class="hint">&ndash; untere Grenze</span></span>
+                <span class="val" id="valA">7</span>
+            </div>
+            <div class="step-btns">
+                <button class="stepper" id="aMinus" type="button" aria-label="a verkleinern">&minus;</button>
+                <input type="range" id="sliderA" min="0" max="20" step="1" value="7">
+                <button class="stepper" id="aPlus" type="button" aria-label="a vergr&ouml;&szlig;ern">+</button>
+            </div>
+        </div>
+
+        <div class="slider-row">
+            <div class="slider-head">
+                <span class="lbl">b <span class="hint">&ndash; obere Grenze</span></span>
+                <span class="val" id="valB">13</span>
+            </div>
+            <div class="step-btns">
+                <button class="stepper" id="bMinus" type="button" aria-label="b verkleinern">&minus;</button>
+                <input type="range" id="sliderB" min="0" max="20" step="1" value="13">
+                <button class="stepper" id="bPlus" type="button" aria-label="b vergr&ouml;&szlig;ern">+</button>
+            </div>
+        </div>
+
+        <div class="modes">
+            <button type="button" id="btnS1">&mu; &plusmn; 1&sigma;<span class="sym">68,3&nbsp;%</span></button>
+            <button type="button" id="btnS2">&mu; &plusmn; 2&sigma;<span class="sym">95,4&nbsp;%</span></button>
+            <button type="button" id="btnS3">&mu; &plusmn; 3&sigma;<span class="sym">99,7&nbsp;%</span></button>
+        </div>
+
+        <label class="toggle-row" for="chkBell">
+            <input type="checkbox" id="chkBell" checked>
+            <span>Glockenkurve &#966; anzeigen (mit &sigma;-Fl&auml;che des Intervalls)</span>
+        </label>
+        <label class="toggle-row" for="chkMu" style="margin-top:8px;padding-top:0;border-top:none">
+            <input type="checkbox" id="chkMu">
+            <span>Linien bei &mu; und &mu; &plusmn; &sigma; einzeichnen</span>
+        </label>
+    </div>
+
+    <div class="card">
+        <h2>Exakt oder approximiert?</h2>
+        <div class="result-main">
+            <div class="rlabel" id="mainLabel">P(7 &le; X &le; 13) exakt (Binomialverteilung)</div>
+            <div class="rvalue" id="mainValue">0,8846</div>
+            <div class="rpct" id="mainPct">entspricht 88,46&nbsp;%</div>
+        </div>
+        <div class="grid4">
+            <div class="stat">
+                <span class="sl">Normalapproximation <b>ohne</b> Stetigkeitskorrektur<br>&#966;-Fl&auml;che von a bis b</span>
+                <span class="sv" id="statApp">0,8846</span>
+                <span class="sv err" id="statErrApp">Fehler 0,0000</span>
+            </div>
+            <div class="stat">
+                <span class="sl">Normalapproximation <b>mit</b> Stetigkeitskorrektur<br>&#966;-Fl&auml;che von a&minus;0,5 bis b+0,5</span>
+                <span class="sv" id="statAppC">0,8846</span>
+                <span class="sv err" id="statErrAppC">Fehler 0,0000</span>
+            </div>
+        </div>
+        <div class="grid" style="margin-top:9px">
+            <div class="stat"><span class="sl">&mu; = n &middot; p</span><span class="sv" id="statMu">10,0000</span></div>
+            <div class="stat"><span class="sl">&sigma; = &radic;(n&middot;p&middot;(1&minus;p))</span><span class="sv" id="statSigma">2,2361</span></div>
+            <div class="stat"><span class="sl">&mu; &minus; &sigma;</span><span class="sv" id="statLo">7,7639</span></div>
+            <div class="stat"><span class="sl">&mu; + &sigma;</span><span class="sv" id="statHi">12,2361</span></div>
+        </div>
+        <div class="lamp ok" id="lamp">
+            <span class="dot"></span>
+            <span id="lampText">&sigma; = 2,24 &gt; 3 &ndash; Approximation brauchbar.</span>
+        </div>
+    </div>
+
+    <div class="card chart-card">
+        <canvas id="chart"></canvas>
+        <div class="legend">
+            <span><span class="swatch" style="background:#cbd5e1"></span>Balken au&szlig;erhalb</span>
+            <span><span class="swatch" style="background:#7c3aed"></span>Balken im Intervall</span>
+            <span><span class="swatch line" style="background:#0891b2"></span>Dichte &#966;(x)</span>
+            <span><span class="swatch" style="background:#a5f3fc"></span>Fl&auml;che unter &#966;</span>
+            <span id="legMu" style="display:none"><span class="swatch line" style="background:#dc2626"></span>&mu; und &mu; &plusmn; &sigma;</span>
+        </div>
+        <div class="chart-hint">Im Diagramm ziehen verschiebt die n&auml;chstgelegene Intervallgrenze.</div>
+    </div>
+
+    <div class="card">
+        <h2>Standardisierung</h2>
+        <div class="formula">
+            z<sub>1</sub> =
+            <span class="frac"><span class="num">a &minus; &mu;</span><span class="den">&sigma;</span></span>,
+            &nbsp; z<sub>2</sub> =
+            <span class="frac"><span class="num">b &minus; &mu;</span><span class="den">&sigma;</span></span><br>
+            P(a &le; X &le; b) &asymp; &Phi;(z<sub>2</sub>) &minus; &Phi;(z<sub>1</sub>)
+        </div>
+        <div class="grid4">
+            <div class="stat"><span class="sl">z<sub>1</sub> = (a &minus; &mu;) / &sigma;</span><span class="sv" id="statZ1">&minus;1,3416</span></div>
+            <div class="stat"><span class="sl">z<sub>2</sub> = (b &minus; &mu;) / &sigma;</span><span class="sv" id="statZ2">1,3416</span></div>
+            <div class="stat"><span class="sl">&Phi;(z<sub>1</sub>)</span><span class="sv" id="statPhi1">0,0899</span></div>
+            <div class="stat"><span class="sl">&Phi;(z<sub>2</sub>)</span><span class="sv" id="statPhi2">0,9101</span></div>
+            <div class="stat wide">
+                <span class="sl">&Phi;(z<sub>2</sub>) &minus; &Phi;(z<sub>1</sub>)</span>
+                <span class="sv" id="statPhiDiff">0,8202</span>
+            </div>
+        </div>
+        <div class="infotext" style="margin-top:12px">
+            <p>Mit der Stetigkeitskorrektur rechnet man dieselbe Differenz mit den verschobenen Grenzen:
+            <span class="nowrap" id="zCorrText">z<sub>1</sub>* = &minus;1,5659 und z<sub>2</sub>* = 1,5659</span>.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Die Dichte der Normalverteilung</h2>
+        <div class="formula">
+            &#966;(x) =
+            <span class="frac"><span class="num">1</span><span class="den">&sigma; &middot; &radic;(2&pi;)</span></span>
+            &middot; e<sup>&minus;z<sup>2</sup>&thinsp;/&thinsp;2</sup>
+<br>
+            <span class="nowrap" style="font-size:0.95em">mit &nbsp;z =
+            <span class="frac"><span class="num">x &minus; &mu;</span><span class="den">&sigma;</span></span></span>
+        </div>
+        <div class="infotext">
+            <p>Vergr&ouml;&szlig;ern Sie n bei festem p und beobachten Sie die Balken: Das Histogramm von
+            <b>B(n; p)</b> wird immer glatter und schmiegt sich an eine einzige, immer gleich geformte
+            Glockenkurve an. Genau das besagt der <b>Satz von Moivre-Laplace</b>: F&uuml;r gro&szlig;e n
+            l&auml;sst sich die Binomialverteilung durch die Normalverteilung mit
+            <span class="nowrap">&mu; = n &middot; p</span> und
+            <span class="nowrap">&sigma; = &radic;(n &middot; p &middot; (1 &minus; p))</span> ersetzen.
+            Als Faustregel (Laplace-Bedingung) gilt &sigma; &gt; 3; bei kleinem &sigma; &ndash; also kleinem n
+            oder sehr einseitigem p &ndash; ist das Histogramm noch zu grob und schief, die Glocke passt nicht.</p>
+
+            <p>Entscheidend f&uuml;r das Verst&auml;ndnis ist der Wechsel von der H&ouml;he zur
+            <b>Fl&auml;che</b>. Jeder Balken hat die Breite 1, seine H&ouml;he ist P(X = k) &ndash; also ist
+            seine <i>Fl&auml;che</i> ebenfalls P(X = k). Addiert man die Balken von a bis b, addiert man
+            Fl&auml;chen. Bei der stetigen Normalverteilung gibt es keine Balken mehr: Dort liest man
+            Wahrscheinlichkeiten als Fl&auml;che unter der Dichtekurve &#966; ab. Ein einzelner Punkt hat
+            deshalb die Wahrscheinlichkeit 0 &ndash; sinnvoll sind nur noch Intervalle.</p>
+
+            <p>Da die Balken von a&minus;0,5 bis b+0,5 reichen, die Fl&auml;che unter der Glocke aber bei a
+            beginnen w&uuml;rde, fehlt der Approximation genau je ein halber Balken an jedem Rand. Die
+            <b>Stetigkeitskorrektur</b> repariert das: Man integriert von a&minus;0,5 bis b+0,5. Vergleichen
+            Sie in der Ergebniskarte die beiden Fehler &ndash; bei kleinem n ist der Unterschied dramatisch,
+            bei gro&szlig;em n wird er unwichtig, weil die halben Balken gegen&uuml;ber dem Intervall immer
+            schmaler werden.</p>
+
+            <p>Die Glocke ist genau bei &mu; am h&ouml;chsten und hat ihre <b>Wendepunkte</b> bei
+            <span class="nowrap">&mu; &minus; &sigma;</span> und
+            <span class="nowrap">&mu; + &sigma;</span>. Dort geht die Kurve vom Fallen &bdquo;nach au&szlig;en&ldquo;
+            in das flache Auslaufen &uuml;ber &ndash; &sigma; ist also direkt an der Kurvenform ablesbar und
+            misst die Streuung. Schalten Sie die &mu;-Linien ein, um das zu sehen.</p>
+
+            <p>&sigma; steuert Breite <i>und</i> H&ouml;he gleichzeitig: Ein gro&szlig;es &sigma; macht die
+            Glocke breit und flach, ein kleines &sigma; macht sie schmal und hoch. Der Vorfaktor
+            1/(&sigma;&middot;&radic;(2&pi;)) sorgt daf&uuml;r, dass die Gesamtfl&auml;che <b>immer 1</b>
+            bleibt &ndash; die Wahrscheinlichkeit verteilt sich nur anders. Daraus folgen die
+            &sigma;-Regeln, die Sie mit den drei Knöpfen oben pr&uuml;fen k&ouml;nnen:
+            <span class="nowrap">&mu; &plusmn; 1&sigma;</span> enth&auml;lt 68,3&nbsp;%,
+            <span class="nowrap">&mu; &plusmn; 2&sigma;</span> enth&auml;lt 95,4&nbsp;% und
+            <span class="nowrap">&mu; &plusmn; 3&sigma;</span> enth&auml;lt 99,7&nbsp;% der Fl&auml;che.</p>
+        </div>
+    </div>
+
+    <footer>
+        Lore-Lorentz-Schule &middot; Mathematik 13NP &middot; Stochastik<br>
+        <a href="index.html">&larr; zur&uuml;ck zur Materials&uuml;bersicht</a>
+    <!-- legal-links --><div style="margin-top:0.8rem;font-size:0.8rem"><a href="impressum.html">Impressum</a> &nbsp;·&nbsp; <a href="datenschutz.html">Datenschutz</a></div>
+</footer>
+</div>
+
+<script>
+/* ===BINOM-CORE-START=== */
+/* Log-Gamma nach Lanczos (g = 7, n = 9) -- kein Overflow bei grossem n */
+var LANCZOS = [
+    0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+    771.32342877765313, -176.61502916214059, 12.507343278686905,
+    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+];
+
+function logGamma(z) {
+    if (z < 0.5) {
+        return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+    }
+    z -= 1;
+    var x = LANCZOS[0];
+    for (var i = 1; i < 9; i++) { x += LANCZOS[i] / (z + i); }
+    var t = z + 7.5;
+    return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}
+
+/* ln( n ueber k ) */
+function logChoose(n, k) {
+    if (k < 0 || k > n) { return -Infinity; }
+    return logGamma(n + 1) - logGamma(k + 1) - logGamma(n - k + 1);
+}
+
+/* Array der Einzelwahrscheinlichkeiten P(X = k) fuer k = 0 .. n */
+function binomPmf(n, p) {
+    var arr = new Array(n + 1).fill(0);
+    if (p <= 0) { arr[0] = 1; return arr; }
+    if (p >= 1) { arr[n] = 1; return arr; }
+    var lp = Math.log(p), lq = Math.log(1 - p);
+    for (var k = 0; k <= n; k++) {
+        arr[k] = Math.exp(logChoose(n, k) + k * lp + (n - k) * lq);
+    }
+    return arr;
+}
+
+/* P(a <= X <= b) exakt, als Summe der Balken */
+function binomInterval(pmf, a, b) {
+    var s = 0;
+    var lo = Math.max(0, a), hi = Math.min(pmf.length - 1, b);
+    for (var k = lo; k <= hi; k++) { s += pmf[k]; }
+    return s;
+}
+
+/* Standardnormalverteilung Phi(z) = P(Z <= z).
+   Rationale Approximation nach Hart (1968) / West -- doppelt genau (~1e-15),
+   deutlich besser als Abramowitz-Stegun 7.1.26. */
+function Phi(z) {
+    var az = Math.abs(z), res;
+    if (az > 37) {
+        res = 0;
+    } else {
+        var e = Math.exp(-az * az / 2), b;
+        if (az < 7.07106781186547) {
+            b = 3.52624965998911e-02 * az + 0.700383064443688;
+            b = b * az + 6.37396220353165;
+            b = b * az + 33.912866078383;
+            b = b * az + 112.079291497871;
+            b = b * az + 221.213596169931;
+            b = b * az + 220.206867912376;
+            res = e * b;
+            b = 8.83883476483184e-02 * az + 1.75566716318264;
+            b = b * az + 16.064177579207;
+            b = b * az + 86.7807322029461;
+            b = b * az + 296.564248779674;
+            b = b * az + 637.333633378831;
+            b = b * az + 793.826512519948;
+            b = b * az + 440.413735824752;
+            res = res / b;
+        } else {
+            b = az + 0.65;
+            b = az + 4 / b;
+            b = az + 3 / b;
+            b = az + 2 / b;
+            b = az + 1 / b;
+            res = e / b / 2.506628274631;
+        }
+    }
+    return (z > 0) ? (1 - res) : res;
+}
+
+/* Dichte der Normalverteilung */
+function phiDensity(x, mu, sigma) {
+    var t = (x - mu) / sigma;
+    return Math.exp(-0.5 * t * t) / (sigma * Math.sqrt(2 * Math.PI));
+}
+
+/* P(u <= Y <= v) fuer Y ~ N(mu, sigma^2) */
+function normInterval(u, v, mu, sigma) {
+    if (sigma <= 0) { return NaN; }
+    return Phi((v - mu) / sigma) - Phi((u - mu) / sigma);
+}
+
+/* Zahl mit Dezimalkomma */
+function fmt(x, dec) {
+    if (!isFinite(x)) { return "–"; }
+    var s = x.toFixed(dec);
+    if (s === "-" + (0).toFixed(dec)) { s = (0).toFixed(dec); }
+    return s.replace(".", ",").replace("-", "−");
+}
+/* ===BINOM-CORE-END=== */
+
+(function () {
+    "use strict";
+
+    var COL_BASE = "#cbd5e1";
+    var COL_BASE_EDGE = "#94a3b8";
+    var COL_SEL = "#7c3aed";
+    var COL_SEL_EDGE = "#4c1d95";
+    var COL_CURVE = "#0891b2";
+    var COL_AREA = "rgba(34, 211, 238, 0.26)";
+    var COL_HATCH = "rgba(8, 145, 178, 0.45)";
+    var COL_MU = "#dc2626";
+    var COL_BAND = "rgba(220, 38, 38, 0.09)";
+    var COL_AXIS = "#334155";
+    var COL_GRID = "#e8edf3";
+
+    /* --- n-Skala: feine Schritte unten, grobe oben (Touch-freundlich) --- */
+    var N_VALUES = (function () {
+        var v = [], i;
+        for (i = 1; i <= 50; i++) { v.push(i); }          /* 1 .. 50   Schritt 1  */
+        for (i = 55; i <= 200; i += 5) { v.push(i); }     /* 55 .. 200 Schritt 5  */
+        for (i = 220; i <= 500; i += 20) { v.push(i); }   /* 220 .. 500 Schritt 20 */
+        for (i = 550; i <= 1000; i += 50) { v.push(i); }  /* 550 .. 1000 Schritt 50 */
+        return v;
+    })();
+
+    function nearestNIndex(n) {
+        var best = 0, bd = Infinity;
+        for (var i = 0; i < N_VALUES.length; i++) {
+            var d = Math.abs(N_VALUES[i] - n);
+            if (d < bd) { bd = d; best = i; }
+        }
+        return best;
+    }
+
+    var sliderN = document.getElementById("sliderN");
+    var sliderP = document.getElementById("sliderP");
+    var sliderA = document.getElementById("sliderA");
+    var sliderB = document.getElementById("sliderB");
+    var chkMu = document.getElementById("chkMu");
+    var chkBell = document.getElementById("chkBell");
+    var canvas = document.getElementById("chart");
+    var ctx = canvas.getContext("2d");
+
+    sliderN.min = "0";
+    sliderN.max = String(N_VALUES.length - 1);
+    sliderN.value = String(nearestNIndex(20));
+
+    var state = { n: 20, p: 0.5, a: 7, b: 13, showMu: false, showBell: true };
+    var st = null;
+    var view = { lo: 0, hi: 20, mL: 50, mR: 12, pw: 0 };
+
+    function setText(id, txt) { document.getElementById(id).textContent = txt; }
+    function setHtml(id, html) { document.getElementById(id).innerHTML = html; }
+
+    function clampAB() {
+        var n = state.n;
+        if (parseInt(sliderA.max, 10) !== n) { sliderA.max = String(n); }
+        if (parseInt(sliderB.max, 10) !== n) { sliderB.max = String(n); }
+        var a = parseInt(sliderA.value, 10);
+        var b = parseInt(sliderB.value, 10);
+        if (isNaN(a)) { a = 0; }
+        if (isNaN(b)) { b = n; }
+        a = Math.min(n, Math.max(0, a));
+        b = Math.min(n, Math.max(0, b));
+        if (a > b) { b = a; }
+        sliderA.value = String(a);
+        sliderB.value = String(b);
+        state.a = a;
+        state.b = b;
+    }
+
+    function readInputs() {
+        var idx = parseInt(sliderN.value, 10);
+        if (isNaN(idx)) { idx = 0; }
+        idx = Math.min(N_VALUES.length - 1, Math.max(0, idx));
+        var newN = N_VALUES[idx];
+
+        if (newN !== state.n) {
+            /* Intervall proportional mitskalieren, damit es bei wachsendem n
+               in der Naehe von mu bleibt */
+            var f = newN / state.n;
+            var oldN = state.n;
+            state.n = newN;
+            var a = Math.round(parseInt(sliderA.value, 10) * f);
+            var b = Math.round(parseInt(sliderB.value, 10) * f);
+            if (b <= a) { b = a + Math.max(1, Math.round((parseInt(sliderB.value, 10) - parseInt(sliderA.value, 10)) * f)); }
+            sliderA.max = String(newN);
+            sliderB.max = String(newN);
+            sliderA.value = String(Math.min(newN, Math.max(0, a)));
+            sliderB.value = String(Math.min(newN, Math.max(0, b)));
+            if (oldN === newN) { /* nichts */ }
+        }
+        state.n = newN;
+
+        var p = parseFloat(sliderP.value);
+        if (isNaN(p)) { p = 0.5; }
+        state.p = Math.round(p * 100) / 100;
+
+        clampAB();
+        state.showMu = chkMu.checked;
+        state.showBell = chkBell.checked;
+    }
+
+    function stepRange(slider, delta) {
+        var s = parseFloat(slider.step) || 1;
+        var v = parseFloat(slider.value) + delta * s;
+        v = Math.min(parseFloat(slider.max), Math.max(parseFloat(slider.min), v));
+        slider.value = String(Math.round(v / s) * s);
+        update();
+    }
+
+    function setSigmaInterval(m) {
+        var mu = state.n * state.p;
+        var sigma = Math.sqrt(state.n * state.p * (1 - state.p));
+        var a = Math.max(0, Math.round(mu - m * sigma));
+        var b = Math.min(state.n, Math.round(mu + m * sigma));
+        sliderA.value = String(a);
+        sliderB.value = String(b);
+        update();
+    }
+
+    function update() {
+        readInputs();
+        var n = state.n, p = state.p, a = state.a, b = state.b;
+        var pmf = binomPmf(n, p);
+        var mu = n * p;
+        var sigma = Math.sqrt(n * p * (1 - p));
+        var exact = binomInterval(pmf, a, b);
+        var app = normInterval(a, b, mu, sigma);
+        var appC = normInterval(a - 0.5, b + 0.5, mu, sigma);
+
+        st = { pmf: pmf, mu: mu, sigma: sigma };
+
+        setText("valN", String(n));
+        setText("valP", fmt(p, 2));
+        setText("valA", String(a));
+        setText("valB", String(b));
+
+        setText("mainLabel", "P(" + a + " ≤ X ≤ " + b + ") exakt (Binomialverteilung)");
+        setText("mainValue", fmt(exact, 4));
+        setText("mainPct", "entspricht " + fmt(exact * 100, 2) + " %");
+
+        setText("statApp", fmt(app, 4));
+        setText("statErrApp", "Fehler " + fmt(Math.abs(app - exact), 4));
+        setText("statAppC", fmt(appC, 4));
+        setText("statErrAppC", "Fehler " + fmt(Math.abs(appC - exact), 4));
+
+        setText("statMu", fmt(mu, 4));
+        setText("statSigma", fmt(sigma, 4));
+        setText("statLo", fmt(mu - sigma, 4));
+        setText("statHi", fmt(mu + sigma, 4));
+
+        var z1 = (a - mu) / sigma;
+        var z2 = (b - mu) / sigma;
+        setText("statZ1", fmt(z1, 4));
+        setText("statZ2", fmt(z2, 4));
+        setText("statPhi1", fmt(Phi(z1), 4));
+        setText("statPhi2", fmt(Phi(z2), 4));
+        setText("statPhiDiff", fmt(Phi(z2) - Phi(z1), 4));
+        setHtml("zCorrText",
+            "z<sub>1</sub>* = " + fmt((a - 0.5 - mu) / sigma, 4) +
+            " und z<sub>2</sub>* = " + fmt((b + 0.5 - mu) / sigma, 4));
+
+        var lamp = document.getElementById("lamp");
+        if (sigma > 3) {
+            lamp.className = "lamp ok";
+            setText("lampText", "σ = " + fmt(sigma, 2) + " > 3 – Laplace-Bedingung erfüllt, "
+                + "die Approximation ist brauchbar.");
+        } else {
+            lamp.className = "lamp bad";
+            setText("lampText", "σ = " + fmt(sigma, 2) + " ≤ 3 – σ zu klein, die Glocke passt noch nicht. "
+                + "n vergrößern oder p Richtung 0,5 schieben.");
+        }
+
+        document.getElementById("legMu").style.display = state.showMu ? "flex" : "none";
+
+        draw();
+    }
+
+    function niceStep(raw) {
+        var exp = Math.floor(Math.log(raw) / Math.LN10);
+        var base = Math.pow(10, exp);
+        var f = raw / base;
+        var m = (f <= 1) ? 1 : (f <= 2) ? 2 : (f <= 2.5) ? 2.5 : (f <= 5) ? 5 : 10;
+        return m * base;
+    }
+
+    function niceIntStep(raw) {
+        var cands = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+        for (var i = 0; i < cands.length; i++) {
+            if (cands[i] >= raw) { return cands[i]; }
+        }
+        return 1000;
+    }
+
+    function resize() {
+        var cssW = canvas.clientWidth || canvas.parentNode.clientWidth;
+        if (!cssW) { cssW = 320; }
+        var cssH = Math.round(Math.min(430, Math.max(250, cssW * 0.66)));
+        var dpr = window.devicePixelRatio || 1;
+        canvas.style.height = cssH + "px";
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: cssW, h: cssH };
+    }
+
+    /* Darstellungsbereich: um mu herum, damit bei n = 1000 nicht 1001 Balken
+       gemalt werden. Das gewaehlte Intervall ist immer mit enthalten. */
+    function displayRange() {
+        var n = state.n, mu = st.mu, sigma = st.sigma;
+        var lo = Math.floor(mu - 4 * sigma - 1);
+        var hi = Math.ceil(mu + 4 * sigma + 1);
+        lo = Math.min(lo, state.a - 1);
+        hi = Math.max(hi, state.b + 1);
+        lo = Math.max(0, lo);
+        hi = Math.min(n, hi);
+        if (hi - lo < 4) {
+            lo = Math.max(0, Math.min(lo, n - 4));
+            hi = Math.min(n, Math.max(hi, lo + 4));
+        }
+        return { lo: lo, hi: hi };
+    }
+
+    function draw() {
+        if (!st) { return; }
+        var dim = resize();
+        var W = dim.w, H = dim.h;
+
+        ctx.clearRect(0, 0, W, H);
+
+        var mL = 52, mR = 12, mT = 34, mB = 50;
+        var pw = W - mL - mR;
+        var ph = H - mT - mB;
+        if (pw < 40 || ph < 40) { return; }
+
+        var r = displayRange();
+        var lo = r.lo, hi = r.hi;
+        var count = hi - lo + 1;
+        view = { lo: lo, hi: hi, mL: mL, mR: mR, pw: pw };
+
+        /* Hoehenskala: hoechster Balken bzw. Gipfel der Dichte */
+        var maxP = 0, i;
+        for (i = lo; i <= hi; i++) { if (st.pmf[i] > maxP) { maxP = st.pmf[i]; } }
+        var peak = (st.sigma > 0) ? phiDensity(st.mu, st.mu, st.sigma) : 0;
+        var top = Math.max(maxP, state.showBell ? peak : 0);
+        if (!(top > 0)) { top = 1; }
+        var yMax = Math.min(1, top * 1.14);
+
+        var slot = pw / count;                       /* Breite eines k-Schritts */
+        function X(k) { return mL + (k - lo + 0.5) * slot; }   /* Mitte des Balkens k */
+        function Y(v) { return mT + ph - (v / yMax) * ph; }
+
+        /* y-Achsentitel */
+        ctx.fillStyle = "#475569";
+        ctx.font = "600 12px 'Segoe UI', Tahoma, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText("Wahrscheinlichkeit / Dichte", 2, 15);
+
+        /* Streubereich mu +- sigma */
+        if (state.showMu && st.sigma > 0) {
+            var xLo = Math.max(mL, X(st.mu - st.sigma));
+            var xHi = Math.min(mL + pw, X(st.mu + st.sigma));
+            if (xHi > xLo) {
+                ctx.fillStyle = COL_BAND;
+                ctx.fillRect(xLo, mT, xHi - xLo, ph);
+                ctx.strokeStyle = "rgba(220,38,38,0.45)";
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(xLo, mT); ctx.lineTo(xLo, mT + ph);
+                ctx.moveTo(xHi, mT); ctx.lineTo(xHi, mT + ph);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        /* y-Gitter und Ticks */
+        var yStep = niceStep(yMax / 4);
+        ctx.font = "11px 'Segoe UI', Tahoma, sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        var dec = yStep < 0.001 ? 4 : (yStep < 0.01 ? 4 : (yStep < 0.1 ? 3 : 2));
+        for (var v = 0; v <= yMax + 1e-12; v += yStep) {
+            var yy = Y(v);
+            ctx.strokeStyle = COL_GRID;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(mL, yy); ctx.lineTo(mL + pw, yy);
+            ctx.stroke();
+            ctx.fillStyle = "#64748b";
+            ctx.fillText(fmt(v, dec), mL - 6, yy);
+        }
+
+        /* ---- Balken ---- */
+        var barW = Math.max(1, slot * (slot > 4 ? 0.82 : 1));
+        for (var k = lo; k <= hi; k++) {
+            var val = st.pmf[k];
+            var h = (val / yMax) * ph;
+            if (h < 0) { h = 0; }
+            if (val > 0 && h < 1.2) { h = 1.2; }
+            var x = X(k) - barW / 2;
+            var y = mT + ph - h;
+            var isSel = (k >= state.a && k <= state.b);
+            ctx.fillStyle = isSel ? COL_SEL : COL_BASE;
+            ctx.globalAlpha = isSel ? 0.9 : 0.85;
+            ctx.fillRect(x, y, barW, h);
+            ctx.globalAlpha = 1;
+            if (barW >= 4) {
+                ctx.strokeStyle = isSel ? COL_SEL_EDGE : COL_BASE_EDGE;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x + 0.5, y + 0.5, barW - 1, Math.max(0, h - 1));
+            }
+        }
+
+        /* ---- Flaeche unter der Glocke (Intervall mit Stetigkeitskorrektur) ---- */
+        if (state.showBell && st.sigma > 0) {
+            var u1 = state.a - 0.5, u2 = state.b + 0.5;
+            var xs = Math.max(mL, X(u1)), xe = Math.min(mL + pw, X(u2));
+            if (xe > xs) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(xs, mT + ph);
+                var steps = Math.max(8, Math.round(xe - xs));
+                for (var s = 0; s <= steps; s++) {
+                    var xpx = xs + (xe - xs) * s / steps;
+                    var kx = lo + (xpx - mL) / slot - 0.5;
+                    ctx.lineTo(xpx, Y(phiDensity(kx, st.mu, st.sigma)));
+                }
+                ctx.lineTo(xe, mT + ph);
+                ctx.closePath();
+                ctx.fillStyle = COL_AREA;
+                ctx.fill();
+                /* Schraffur */
+                ctx.clip();
+                ctx.strokeStyle = COL_HATCH;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                for (var xh = xs - ph; xh < xe + ph; xh += 8) {
+                    ctx.moveTo(xh, mT + ph);
+                    ctx.lineTo(xh + ph, mT);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        /* ---- Glockenkurve ---- */
+        if (state.showBell && st.sigma > 0) {
+            ctx.strokeStyle = COL_CURVE;
+            ctx.lineWidth = 2.6;
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            var nSteps = Math.max(60, Math.round(pw));
+            for (var t = 0; t <= nSteps; t++) {
+                var px = mL + pw * t / nSteps;
+                var kk = lo + (px - mL) / slot - 0.5;
+                var yv = Y(phiDensity(kk, st.mu, st.sigma));
+                if (t === 0) { ctx.moveTo(px, yv); } else { ctx.lineTo(px, yv); }
+            }
+            ctx.stroke();
+        }
+
+        /* ---- mu-Linien ---- */
+        if (state.showMu) {
+            var marks = [
+                { v: st.mu - st.sigma, lab: "μ−σ", dash: [4, 4], w: 1.5 },
+                { v: st.mu + st.sigma, lab: "μ+σ", dash: [4, 4], w: 1.5 },
+                { v: st.mu, lab: "μ = " + fmt(st.mu, 2), dash: [6, 4], w: 2 }
+            ];
+            marks.forEach(function (m) {
+                var xm = X(m.v);
+                if (xm < mL - 1 || xm > mL + pw + 1) { return; }
+                ctx.strokeStyle = COL_MU;
+                ctx.lineWidth = m.w;
+                ctx.setLineDash(m.dash);
+                ctx.beginPath();
+                ctx.moveTo(xm, mT - 4); ctx.lineTo(xm, mT + ph);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            });
+            ctx.fillStyle = COL_MU;
+            ctx.font = "600 12px 'Segoe UI', Tahoma, sans-serif";
+            ctx.textBaseline = "alphabetic";
+            ctx.textAlign = "center";
+            var lab = "μ = " + fmt(st.mu, 2);
+            var tw = ctx.measureText(lab).width;
+            var xMu = X(st.mu);
+            var xLab = Math.min(mL + pw - tw / 2, Math.max(mL + tw / 2, xMu));
+            ctx.fillText(lab, xLab, mT - 8);
+        }
+
+        /* ---- Achsen ---- */
+        ctx.strokeStyle = COL_AXIS;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(mL, mT); ctx.lineTo(mL, mT + ph); ctx.lineTo(mL + pw, mT + ph);
+        ctx.stroke();
+
+        /* ---- x-Ticks mit echten k-Werten ---- */
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        var maxLabels = Math.max(3, Math.floor(pw / 34));
+        var xStep = niceIntStep(count / maxLabels);
+        var cand = [];
+        var first = Math.ceil(lo / xStep) * xStep;
+        for (var tt = first; tt <= hi; tt += xStep) { cand.push(tt); }
+        var minGap = 20;
+        /* a und b haben Vorrang */
+        cand = cand.filter(function (t) {
+            return Math.abs(X(t) - X(state.a)) >= minGap && Math.abs(X(t) - X(state.b)) >= minGap;
+        });
+        if (state.a >= lo && state.a <= hi) { cand.push(state.a); }
+        if (state.b >= lo && state.b <= hi && state.b !== state.a) {
+            if (Math.abs(X(state.b) - X(state.a)) >= minGap) { cand.push(state.b); }
+        }
+        cand.sort(function (x1, x2) { return x1 - x2; });
+
+        cand.forEach(function (t) {
+            var xt = X(t);
+            if (xt < mL - 0.5 || xt > mL + pw + 0.5) { return; }
+            var isAB = (t === state.a || t === state.b);
+            ctx.strokeStyle = isAB ? COL_SEL_EDGE : COL_AXIS;
+            ctx.lineWidth = isAB ? 2 : 1;
+            ctx.beginPath();
+            ctx.moveTo(xt, mT + ph); ctx.lineTo(xt, mT + ph + (isAB ? 6 : 4));
+            ctx.stroke();
+            ctx.fillStyle = isAB ? COL_SEL_EDGE : "#475569";
+            ctx.font = isAB
+                ? "700 11px 'Segoe UI', Tahoma, sans-serif"
+                : "11px 'Segoe UI', Tahoma, sans-serif";
+            ctx.fillText(String(t), xt, mT + ph + 7);
+        });
+
+        /* ---- x-Achsentitel ---- */
+        ctx.fillStyle = "#475569";
+        ctx.font = "600 12px 'Segoe UI', Tahoma, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        var title = "Trefferanzahl k";
+        if (lo > 0 || hi < state.n) {
+            title += "   (Ausschnitt " + lo + " … " + hi + " von 0 … " + state.n + ")";
+        }
+        ctx.fillText(title, mL + pw / 2, H - 6);
+    }
+
+    /* ---- Ziehen im Diagramm verschiebt die naechste Intervallgrenze ---- */
+    var dragTarget = null;
+
+    function kFromEvent(evt) {
+        var rect = canvas.getBoundingClientRect();
+        var pt = (evt.touches && evt.touches[0]) ? evt.touches[0] : evt;
+        var x = pt.clientX - rect.left;
+        var count = view.hi - view.lo + 1;
+        var slot = view.pw / count;
+        if (!(slot > 0)) { return null; }
+        var k = Math.round(view.lo + (x - view.mL) / slot - 0.5);
+        return Math.min(state.n, Math.max(0, k));
+    }
+
+    canvas.addEventListener("pointerdown", function (e) {
+        var k = kFromEvent(e);
+        if (k === null) { return; }
+        dragTarget = (Math.abs(k - state.a) <= Math.abs(k - state.b)) ? "a" : "b";
+        applyDrag(k);
+    });
+    canvas.addEventListener("pointermove", function (e) {
+        if (!dragTarget) { return; }
+        var k = kFromEvent(e);
+        if (k !== null) { applyDrag(k); }
+    });
+    window.addEventListener("pointerup", function () { dragTarget = null; });
+    window.addEventListener("pointercancel", function () { dragTarget = null; });
+
+    function applyDrag(k) {
+        if (dragTarget === "a") {
+            if (k > state.b) { k = state.b; }
+            if (k !== state.a) { sliderA.value = String(k); update(); }
+        } else {
+            if (k < state.a) { k = state.a; }
+            if (k !== state.b) { sliderB.value = String(k); update(); }
+        }
+    }
+
+    sliderN.addEventListener("input", update);
+    sliderP.addEventListener("input", update);
+    sliderA.addEventListener("input", function () {
+        if (parseInt(sliderA.value, 10) > parseInt(sliderB.value, 10)) {
+            sliderB.value = sliderA.value;
+        }
+        update();
+    });
+    sliderB.addEventListener("input", function () {
+        if (parseInt(sliderB.value, 10) < parseInt(sliderA.value, 10)) {
+            sliderA.value = sliderB.value;
+        }
+        update();
+    });
+    chkMu.addEventListener("change", update);
+    chkBell.addEventListener("change", update);
+
+    document.getElementById("nMinus").addEventListener("click", function () { stepRange(sliderN, -1); });
+    document.getElementById("nPlus").addEventListener("click", function () { stepRange(sliderN, 1); });
+    document.getElementById("pMinus").addEventListener("click", function () { stepRange(sliderP, -1); });
+    document.getElementById("pPlus").addEventListener("click", function () { stepRange(sliderP, 1); });
+    document.getElementById("aMinus").addEventListener("click", function () { stepRange(sliderA, -1); });
+    document.getElementById("aPlus").addEventListener("click", function () { stepRange(sliderA, 1); });
+    document.getElementById("bMinus").addEventListener("click", function () { stepRange(sliderB, -1); });
+    document.getElementById("bPlus").addEventListener("click", function () { stepRange(sliderB, 1); });
+
+    document.getElementById("btnS1").addEventListener("click", function () { setSigmaInterval(1); });
+    document.getElementById("btnS2").addEventListener("click", function () { setSigmaInterval(2); });
+    document.getElementById("btnS3").addEventListener("click", function () { setSigmaInterval(3); });
+
+    window.addEventListener("resize", draw);
+    window.addEventListener("orientationchange", function () { setTimeout(draw, 150); });
+
+    /* Testhaken fuer die Qualitaetspruefung (headless) */
+    window.__sim = {
+        setAll: function (n, p, a, b) {
+            sliderN.value = String(nearestNIndex(n));
+            state.n = N_VALUES[nearestNIndex(n)];
+            sliderP.value = String(p);
+            sliderA.max = String(state.n); sliderB.max = String(state.n);
+            sliderA.value = String(a); sliderB.value = String(b);
+            update();
+            return { n: state.n, p: state.p, a: state.a, b: state.b };
+        },
+        setMu: function (on) { chkMu.checked = !!on; update(); },
+        setBell: function (on) { chkBell.checked = !!on; update(); },
+        state: function () { return state; }
+    };
+
+    update();
+})();
+</script>
+</body>
+</html>

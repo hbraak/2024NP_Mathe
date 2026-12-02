@@ -385,6 +385,8 @@
             <div class="nav-block">
                 <div class="schnellzugriff-titel">Nach Datum &ndash; aktuelles Halbjahr (Stochastik)</div>
                 <div class="chips" id="datum-chips">
+                    <a class="chip" href="#d20261203">03.12.</a>
+                    <a class="chip" href="#d20261125">25.11.</a>
                     <a class="chip" href="#d20261102">02.11.</a>
                     <a class="chip" href="#d20261008">08.10.</a>
                     <a class="chip" href="#d20261001">01.10.</a>
@@ -435,9 +437,82 @@
         <div class="leer-hinweis" id="leer-hinweis" hidden>
             Zu dieser Auswahl gibt es (noch) kein Material. Tippe auf &bdquo;Alles zeigen&ldquo;.
         </div>
+        <section class="datum-gruppe" id="d20261203">
+            <div class="datum-kopf">
+                <div class="datum">Do, 03.12.2026 <span class="neu">neu</span></div>
+                <div class="thema">Von der Binomialverteilung zur Normalverteilung</div>
+            </div>
+            <div class="material-grid">
+            <a href="normalverteilung.html" class="material-card" data-url="normalverteilung.html" data-thema="bernoulli kumuliert erwartungswert messwerte" data-art="hilfen">
+                <div class="card-header">
+                    <div class="card-icon blue">&#128200;</div>
+                    <div class="card-title">Simulation: Binomial trifft Glocke</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-text">
+                        <div class="card-description">
+                            Das Histogramm von B(n;&nbsp;p) mit der dar&uuml;bergelegten Glockenkurve. Mit den Reglern f&uuml;r n, p und das Intervall [a;&nbsp;b] wird live verglichen: exakter Binomialwert, Normalverteilung ohne und mit Stetigkeitskorrektur, dazu der absolute Fehler. &micro;, &sigma; und die Standardisierung z&nbsp;=&nbsp;(x&nbsp;&minus;&nbsp;&micro;)/&sigma; werden mitgerechnet, eine Ampel meldet, ob die Faustregel &sigma;&nbsp;&gt;&nbsp;3 erf&uuml;llt ist. Wer n gro&szlig; zieht, sieht Balken und Kurve zusammenfallen &ndash; der Satz von Moivre-Laplace zum Anfassen.
+                        </div>
+                        <div class="card-tags">
+                            <span class="tag">Simulation</span>
+                            <span class="tag">Normalverteilung</span>
+                            <span class="tag">Stetigkeitskorrektur</span>
+                            <span class="tag">&sigma;-Regeln</span>
+                            <span class="tag">Handy</span>
+                        </div>
+                    </div>
+                    <div class="qr-code" id="qr-nv-sim"></div>
+                </div>
+            </a>
+
+            <a href="arbeitsblatt-normalverteilung.pdf" class="material-card" data-url="arbeitsblatt-normalverteilung.pdf" data-thema="bernoulli kumuliert erwartungswert messwerte" data-art="arbeitsblatt">
+                <div class="card-header">
+                    <div class="card-icon green">&#128221;</div>
+                    <div class="card-title">Von der Binomialverteilung zur Normalverteilung</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-text">
+                        <div class="card-description">
+                            Vier Teile l&auml;ngs eines Gedankens: Beim gepr&uuml;ften Los von n&nbsp;=&nbsp;400 Widerst&auml;nden mit p&nbsp;=&nbsp;0,05 ist ein Balken der Breite&nbsp;1 genau so gro&szlig; wie seine Wahrscheinlichkeit &ndash; deshalb darf man Wahrscheinlichkeiten als Fl&auml;che unter einer Kurve lesen. Teil&nbsp;2 f&uuml;hrt die Dichtefunktion ein (Maximum, Wendepunkte bei &micro;&nbsp;&plusmn;&nbsp;&sigma;, Gesamtfl&auml;che&nbsp;1), Teil&nbsp;3 die Standardisierung, die &sigma;-Regeln und den CAS-Befehl normCdf &ndash; samt der Entdeckung, warum die N&auml;herung ohne Stetigkeitskorrektur zu klein ausf&auml;llt und wann sie bei kleinem &sigma; ganz versagt. Teil&nbsp;4 rechnet mit einer echten stetigen Gr&ouml;&szlig;e: Fertigungstoleranz, Ausschussanteil und R&uuml;ckw&auml;rtsaufgabe mit invNorm.
+                        </div>
+                        <div class="card-tags">
+                            <span class="tag">Arbeitsblatt</span>
+                            <span class="tag">PDF</span>
+                            <span class="tag">Normalverteilung</span>
+                            <span class="tag">Dichtefunktion</span>
+                            <span class="tag">&sigma;-Regeln</span>
+                            <span class="tag">CAS</span>
+                        </div>
+                    </div>
+                    <div class="qr-code" id="qr-nv-ab"></div>
+                </div>
+            </a>
+
+            <a href="loesung-normalverteilung.pdf" class="material-card" data-url="loesung-normalverteilung.pdf" data-thema="bernoulli kumuliert erwartungswert messwerte" data-art="loesung">
+                <div class="card-header">
+                    <div class="card-icon purple">&#9989;</div>
+                    <div class="card-title">L&ouml;sung: Von der Binomialverteilung zur Normalverteilung</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-text">
+                        <div class="card-description">
+                            Alle Rechnungen mit Zwischenschritten: &micro;&nbsp;=&nbsp;20 und &sigma;&nbsp;=&nbsp;4,36 mit dem 2&sigma;-Bereich 12&nbsp;&le;&nbsp;X&nbsp;&le;&nbsp;28, der exakte Wert 0,9502 gegen die N&auml;herungen 0,9335 (ohne) und 0,9488 (mit Stetigkeitskorrektur), der Vergleich von Dichtemaximum 0,0915 und h&ouml;chstem Balken 0,0911, das Gegenbeispiel B(20;&nbsp;0,1) mit &sigma;&nbsp;=&nbsp;1,34 und knapp 10 Prozentpunkten Abweichung sowie die Toleranzrechnung N(100;&nbsp;0,8) mit 1,24&nbsp;&#37; Ausschuss, z&nbsp;=&nbsp;2,5 und der Nacharbeitsgrenze 101,32&nbsp;&#8486;.
+                        </div>
+                        <div class="card-tags">
+                            <span class="tag">L&ouml;sung</span>
+                            <span class="tag">PDF</span>
+                            <span class="tag">Normalverteilung</span>
+                            <span class="tag">CAS</span>
+                        </div>
+                    </div>
+                    <div class="qr-code" id="qr-nv-lsg"></div>
+                </div>
+            </a>
+            </div>
+        </section>
         <section class="datum-gruppe" id="d20261125">
             <div class="datum-kopf">
-                <div class="datum">Di, 25.11.2026 <span class="neu">neu</span></div>
+                <div class="datum">Di, 25.11.2026</div>
                 <div class="thema">Nach der Q1-Klausur &ndash; Wiederholung der Stolperstellen</div>
             </div>
             <div class="material-grid">
@@ -1420,6 +1495,9 @@
         }
         
         document.addEventListener('DOMContentLoaded', function() {
+            generateQR('qr-nv-sim', 'nv/');
+            generateQR('qr-nv-ab', 'nvab/');
+            generateQR('qr-nv-lsg', 'nvlsg/');
             generateQR('qr-wdh-ab', 'wdh/');
             generateQR('qr-wdh-lsg', 'wdhlsg/');
             generateQR('qr-ls-q1', 'ls/');
